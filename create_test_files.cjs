@@ -24,7 +24,20 @@ function encrypt(data, password, authorizedKeys = []) {
     return Buffer.concat([MAGIC_BYTES, salt, iv, authTag, encrypted]);
 }
 
-const userKey = 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJrhFiitpVnN80DcYH8p2mfnM3kV8I8NG/CHYUyQJZSj vault-app-identity';
+const os = require('os');
+const path = require('path');
+
+function getLocalUserKey() {
+    try {
+        const keyPath = path.join(os.homedir(), '.ssh', 'vault_app_key.pub');
+        if (fs.existsSync(keyPath)) {
+            return fs.readFileSync(keyPath, 'utf8').trim();
+        }
+    } catch (e) { }
+    return 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDummyKeyForTestingOnlyDoNotUseInProduction0000 dummy@example.com';
+}
+
+const userKey = getLocalUserKey();
 const fakeKey = 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICodeFakeKey1234567890 dummy@test.local';
 const password = 'test';
 

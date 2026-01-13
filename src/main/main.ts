@@ -8,6 +8,7 @@ import { encrypt, decrypt, obfuscateFilename, deobfuscateFilename, reverseString
 
 let mainWindow: InstanceType<typeof BrowserWindow> | null = null;
 let settingsWindow: InstanceType<typeof BrowserWindow> | null = null;
+let splashWindow: InstanceType<typeof BrowserWindow> | null = null;
 
 async function getCurrentUserKey(): Promise<string> {
     const sshDir = path.join(os.homedir(), '.ssh');
@@ -56,14 +57,49 @@ function createSettingsWindow() {
 }
 
 function createWindow() {
+    // 1. Create Splash Window
+    splashWindow = new BrowserWindow({
+        width: 400,
+        height: 500,
+        transparent: false,
+        frame: false,
+        alwaysOnTop: true,
+        resizable: false,
+        center: true,
+        backgroundColor: '#020617'
+    });
+
+    const splashPath = process.env.VITE_DEV_SERVER_URL
+        ? path.join(app.getAppPath(), 'splash.html')
+        : path.join(app.getAppPath(), 'dist/splash.html');
+
+    // In dev, we might need to copy splash.html to proper place or just load from root if easier
+    // For simplicity in both modes:
+    const splashFile = path.join(app.getAppPath(), 'splash.html');
+    splashWindow.loadFile(splashFile);
+
+    // 2. Create Main Window (Hidden initially)
     mainWindow = new BrowserWindow({
         width: 1200,
         height: 800,
+        show: false, // Don't show immediately
         webPreferences: {
             preload: path.join(app.getAppPath(), 'dist-electron/preload.mjs'),
             contextIsolation: true,
             nodeIntegration: false,
         },
+    });
+
+    // 3. Handle Switch
+    mainWindow.once('ready-to-show', () => {
+        // Simulate a small delay for the "loading" effect or to ensure React is definitely painted
+        setTimeout(() => {
+            if (splashWindow) {
+                splashWindow.close();
+                splashWindow = null;
+            }
+            if (mainWindow) mainWindow.show();
+        }, 2000);
     });
 
     const { Menu } = require('electron');
