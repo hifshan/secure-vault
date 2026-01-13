@@ -3,11 +3,45 @@
   "version": "1.0.0",
   "main": "dist-electron/main.cjs",
   "type": "module",
+  "description": "Secure Vault - Zero Knowledge Local Workspace",
+  "author": "Hifshan",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build && electron-builder",
+    "build:mac": "tsc && vite build && electron-builder --mac --x64 --arm64",
+    "build:win": "tsc && vite build && electron-builder --win --x64",
+    "build:linux": "tsc && vite build && electron-builder --linux",
+    "build:all": "tsc && vite build && electron-builder -mwl",
     "preview": "vite preview",
     "electron:dev": "npm run dev"
+  },
+  "build": {
+    "appId": "com.hifshan.securevault",
+    "productName": "Secure Vault",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*"
+    ],
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "icon": "public/shield.icns",
+      "category": "public.app-category.productivity"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "public/shield.ico"
+    },
+    "linux": {
+      "target": "AppImage",
+      "icon": "public/shield.png",
+      "category": "Utility"
+    }
   },
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",
