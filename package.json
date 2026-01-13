@@ -19,7 +19,7 @@
     "appId": "com.hifshan.securevault",
     "productName": "Secure Vault",
     "directories": {
-      "output": "dist"
+      "output": "release"
     },
     "files": [
       "dist/**/*",
